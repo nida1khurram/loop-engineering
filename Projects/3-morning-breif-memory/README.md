@@ -24,7 +24,7 @@ The logic follows the spine-loop pattern from `.opencode/skills/spine-loop-runne
 
 - `run.py` — the main script. Runnable manually or via cron. Gathers TODOs, diffs against memory, and appends new findings.
 - `progress.md` — the memory file. Records every run's findings with a timestamp. Initialized with a header and an empty log section.
-- `sample_todo.py` — a small dummy file containing 4 real `# TODO:` comments so there is something for the first run to gather.
+- `sample_todo.py` — a small dummy file containing 5 real `# TODO:` comments so there is something for the first run to gather.
 - `.opencode/skills/spine-loop-runner/SKILL.md` — the project-local skill that documents the spine-loop pattern this project follows.
 - `schedule.txt` — a documented example cron line (commented out) for scheduling.
 
@@ -97,10 +97,10 @@ No new items found
 
 The definitive test proves the memory ("spine") works across runs:
 
-1. **Run once** — from the project directory run `python3 run.py`. It should log all 4 TODOs from `sample_todo.py`.
+1. **Run once** — from the project directory run `python3 run.py`. It should log all 5 TODOs from `sample_todo.py`.
 2. **Run again immediately** — `python3 run.py`. It should log `No new items found`, because nothing changed and the TODOs are already in memory.
 3. **Add one new TODO** — edit `sample_todo.py` and add a single new `# TODO:` comment.
-4. **Run a third time** — `python3 run.py`. It should log **only** the one new TODO, not re-log the previous four.
+4. **Run a third time** — `python3 run.py`. It should log **only** the one new TODO, not re-log the previous five.
 
 If step 4 reports exactly one new item, the spine works: the script built on run 1's memory rather than starting from scratch. Open `progress.md` to confirm the three dated sections are appended in order with no duplicates.
 
@@ -121,3 +121,60 @@ If step 4 reports exactly one new item, the spine works: the script built on run
 ## Built with the spine-loop-runner skill
 
 This project was built following the `.opencode/skills/spine-loop-runner/` skill in this repo. That skill documents the "spine-loop" pattern in detail: read the memory file → gather fresh data → diff against what's already logged → summarize only what's new → append with a timestamp → never delete or duplicate old entries. It also defines the run-entry format, the `--dry-run` flag, and the two-run verification test, all of which are implemented here. If you extend this project (e.g. adding a new gathering method), consult that skill first.
+
+---
+
+## Project Prompt
+
+This is a TWO-PHASE task. Complete PHASE 1 fully before starting PHASE 2.
+
+### PHASE 1: Create the skill first
+
+Create a project-local OpenCode skill BEFORE writing any project code.
+
+1. Create the directory: `.opencode/skills/spine-loop-runner/`
+2. Inside it, create a file `SKILL.md` that starts with YAML frontmatter:
+   ```
+   ---
+   name: spine-loop-runner
+   description: Use this skill whenever building, running, or extending a scheduled task that has memory across runs (a "spine") — specifically the spine-loop project in this repo, which reads progress.md, gathers TODO comments (or git commits), diffs against what's already logged, and appends only new findings with a timestamp. Also use it when asked to verify no duplicate entries appear across runs, or to add a new gathering method.
+   license: MIT
+   ---
+   ```
+3. Below the frontmatter, write clear instructions covering:
+   - The core pattern: read memory file -> gather fresh data -> diff against memory -> summarize only what's new -> append with timestamp -> never delete/duplicate old entries
+   - How to implement the "already seen" tracking: parse progress.md on every run to build a set of unique identifiers (file:line:text for TODOs, or commit hash for commits) before comparing
+   - How run.py should support a `--dry-run` flag that prints without writing
+   - How to structure a dated run entry in progress.md (e.g. `## Run: YYYY-MM-DD HH:MM` followed by a bulleted list or "No new items found")
+   - How to verify correctness: run once, add one new item, run again, confirm only the new item appears — this is the proof the memory/spine works
+   - Reminder to keep the implementation dependency-free (Python stdlib only) unless the user explicitly asks otherwise
+
+### PHASE 2: Build the project using that skill
+
+Now use the spine-loop-runner skill you just created to build the actual project, directly in the CURRENT working directory (do NOT create a spine-loop/ subfolder — this folder IS the project).
+
+**Goal:** Create a script that can be run repeatedly (simulating a scheduled/cron job) which:
+1. Reads a `progress.md` file to see what has already been recorded in past runs.
+2. Gathers something simple and real from this repo — all TODO comments currently in the codebase.
+3. Compares what it just gathered against what's already in `progress.md`, and identifies only the NEW items.
+4. Writes a short, human-readable summary of only the new findings.
+5. Appends that summary to `progress.md` along with the current date/timestamp, without deleting or duplicating previous entries.
+
+**Files to create (directly in current folder):**
+- `run.py` — the main script, runnable manually and safe to schedule via cron
+- `progress.md` — the memory file, initialized with a simple header and empty log section
+- `sample_todo.py` — a small dummy file containing 3-4 `# TODO:` comments so there's something real to gather on first run
+- `README.md` — full project documentation
+
+**Core logic details:**
+- Idempotent-safe: running twice back to back must NOT re-log the same TODOs a second time.
+- Track "already seen" items via a unique identifier stored in progress.md (file path + line number + comment text). Parse progress.md on each run to build the set of already-seen identifiers before comparing.
+- Each run appends a new dated section to progress.md.
+- If a run finds nothing new, still log an entry saying "No new items found" with the date, proving the loop actually executed and checked.
+- Add an optional `--dry-run` flag that prints what it would log without writing to progress.md.
+
+**Testing / proof of "spine" working:**
+1. Run the script once (`python3 run.py`) and show the resulting `progress.md`.
+2. Add ONE new TODO to `sample_todo.py` (simulating new work happening).
+3. Run the script a second time and show that `progress.md` now only logs the ONE new TODO, not the ones already recorded in run 1.
+4. Explicitly point out that run 2 built on run 1's memory instead of starting from scratch — this is the proof the spine/memory works.
