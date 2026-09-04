@@ -44,6 +44,9 @@ def main():
         sys.exit(1)
 
     worktree_path = os.path.join(project_root, candidate["worktree"])
+    gprefix_rc, gprefix, gerr = run_cmd("git rev-parse --show-prefix", project_root)
+    rel_project = gprefix.strip().replace("/", os.sep).replace("\\", os.sep)
+    candidate_root = os.path.join(worktree_path, rel_project) if rel_project else worktree_path
     branch = candidate["branch"]
     fix = candidate["apply_fix"]
     fix_type = candidate["fix_type"]
@@ -53,18 +56,19 @@ def main():
     print(f"=" * 60)
     print(f"  Worktree: {worktree_path}")
     print(f"  Branch:   {branch}")
+    print(f"  Candidate root: {candidate_root}")
 
-    if not os.path.isdir(worktree_path):
-        print(f"ERROR: Worktree does not exist: {worktree_path}")
+    if not os.path.isdir(candidate_root):
+        print(f"ERROR: Candidate root does not exist: {candidate_root}")
         sys.exit(1)
 
     print(f"\n[1] Reproducing the bug...")
-    rc, stdout, stderr = run_cmd("python -m pytest tests/ -v --tb=line", worktree_path)
+    rc, stdout, stderr = run_cmd("python -m pytest tests/ -v --tb=line", candidate_root)
     fail_count = stdout.count("FAILED")
     print(f"    Confirmed: {fail_count} test(s) failing")
 
     print(f"\n[2] Applying {'GOOD' if fix_type == 'good' else 'BAD'} fix...")
-    fix_file = os.path.join(worktree_path, fix["file"])
+    fix_file = os.path.join(candidate_root, fix["file"])
     with open(fix_file, "r") as f:
         content = f.read()
 
@@ -79,17 +83,17 @@ def main():
     print(f"    Fix applied to {fix['file']}")
 
     print(f"\n[3] Running tests after fix...")
-    rc, stdout, stderr = run_cmd("python -m pytest tests/ -v --tb=short", worktree_path)
+    rc, stdout, stderr = run_cmd("python -m pytest tests/ -v --tb=short", candidate_root)
     tests_pass = rc == 0
     print(f"    Tests: {'PASS' if tests_pass else 'FAIL'} (exit code: {rc})")
 
     print(f"\n[4] Reviewing diff...")
-    rc, diff, _ = run_cmd("git diff", worktree_path)
-    rc2, staged_diff, _ = run_cmd("git diff --cached", worktree_path)
+    rc, diff, _ = run_cmd("git diff", candidate_root)
+    rc2, staged_diff, _ = run_cmd("git diff --cached", candidate_root)
     full_diff = diff + "\n" + staged_diff if staged_diff else diff
     print(f"    Diff length: {len(full_diff)} chars")
 
-    run_cmd("git add -A", worktree_path)
+    run_cmd("git add -A", candidate_root)
 
     report = {
         "candidate_id": candidate_id,

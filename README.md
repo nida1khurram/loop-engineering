@@ -13,6 +13,15 @@ A single-file demo that simulates a long-running background task.
 - Poll every 10 seconds for `task_complete.txt`
 - Reports completion exactly once, then stops
 
+### Project 5 — Dynamic Fix Workflow
+
+A parallel draft-and-review engine in `Projects/5-codify-the-body/`. One
+command runs several bug-fix candidates in isolated git worktrees,
+implements them in parallel, reviews each independently, and reports per
+candidate PASS/FAIL from reviewer exit codes. Reuses the Project 4 fix loop
+body. See `Projects/5-codify-the-body/README.md` and
+`Projects/5-codify-the-body/docs/project-5-demo.md`.
+
 ## Getting Started
 
 ```bash
