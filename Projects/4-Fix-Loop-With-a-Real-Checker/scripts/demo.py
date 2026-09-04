@@ -43,10 +43,21 @@ def write_file(path, content):
 def reset_to_clean():
     """Reset the repo to a clean state on main."""
     run_cmd("git checkout main")
-    run_cmd("git checkout -- app/calculator.py")
-    run_cmd("git checkout -- tests/test_calculator.py")
-    for f in os.listdir(os.path.join(PROJECT_ROOT, "reports")):
-        os.remove(os.path.join(PROJECT_ROOT, "reports", f))
+    run_cmd("git reset --hard HEAD")
+    run_cmd("git clean -fd app tests 2>$null")
+    remove_pycache()
+    reports_dir = os.path.join(PROJECT_ROOT, "reports")
+    if os.path.isdir(reports_dir):
+        for f in os.listdir(reports_dir):
+            os.remove(os.path.join(reports_dir, f))
+
+
+def remove_pycache():
+    """Remove __pycache__ directories that could pollute the diff."""
+    for root, dirs, files in os.walk(PROJECT_ROOT):
+        for d in dirs:
+            if d == "__pycache__":
+                shutil.rmtree(os.path.join(root, d), ignore_errors=True)
 
 
 def delete_branches(pattern):
