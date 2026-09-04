@@ -44,7 +44,7 @@ def reset_to_clean():
     """Reset the repo to a clean state on main."""
     run_cmd("git checkout main")
     run_cmd("git reset --hard HEAD")
-    run_cmd("git clean -fd app tests 2>$null")
+    run_cmd('git clean -fd app tests')
     remove_pycache()
     reports_dir = os.path.join(PROJECT_ROOT, "reports")
     if os.path.isdir(reports_dir):
