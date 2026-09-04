@@ -1,0 +1,612 @@
+You are an expert software engineer and Loop Engineering mentor.
+
+I want you to build a complete working demonstration project for:
+
+# "A Fix Loop With a Real Checker"
+
+Difficulty: Medium to Hard
+
+The goal is to demonstrate these Loop Engineering concepts:
+
+* Concept 8: Worktree
+* Concept 9: Skill
+* Concept 11: Maker-Checker
+* Implementer/Maker agent
+* Reviewer/Checker agent
+* PASS/FAIL verification
+* Retry/fix loop
+* Human gate before PR
+* Stopping conditions
+* Deliberately bad fix detection
+
+Do NOT just explain the concepts. Actually implement the workflow in this repository and demonstrate that it works.
+
+==================================================
+
+## 1. FIRST INSPECT THE REPOSITORY
+
+==================================================
+
+Before making changes:
+
+1. Inspect the repository structure.
+2. Identify the language/framework.
+3. Identify how tests are currently run.
+4. Identify the existing test command.
+5. Identify the existing lint/type-check commands if available.
+6. Identify one small REAL bug that can safely be fixed.
+7. Do not invent a fake bug if a real, reproducible bug exists.
+8. Keep the project scope small and understandable.
+
+If the repository is empty or does not contain a suitable bug, create a small demonstration application with a deliberately introduced bug that can be reproduced with a test.
+
+==================================================
+
+## 2. CREATE A SMALL REAL BUG TASK
+
+==================================================
+
+Choose ONE small bug.
+
+The bug must:
+
+* Be reproducible.
+* Have a clear expected behavior.
+* Have a clear failing test or reproducible failure.
+* Be small enough for an implementer agent to fix.
+* Have an objective verification method.
+
+Create a task specification such as:
+
+TASK:
+Fix <short bug description>
+
+EXPECTED: <expected behavior>
+
+CURRENT: <current incorrect behavior>
+
+VERIFICATION:
+<exact test/command that proves the fix>
+
+Do not select a subjective bug that a reviewer cannot objectively verify.
+
+==================================================
+
+## 3. CREATE A FIX SKILL
+
+==================================================
+
+Create a short reusable skill file for the implementer.
+
+Suggested location:
+
+.skills/fix-bug/SKILL.md
+
+If the repository uses another established skill convention, follow that convention instead.
+
+The skill must contain concise fix instructions covering:
+
+1. Understand the bug.
+2. Reproduce the failure.
+3. Locate the root cause.
+4. Make the smallest safe change.
+5. Add or update a regression test.
+6. Run the relevant tests.
+7. Run lint/type-check when applicable.
+8. Review the diff.
+9. Do not modify unrelated files.
+10. Report exactly what was changed and how it was verified.
+
+The skill must be reusable for future bug-fixing tasks.
+
+==================================================
+
+## 4. CREATE THE IMPLEMENTER / MAKER
+
+==================================================
+
+Create an implementer workflow/agent.
+
+Its responsibility is ONLY to implement the fix.
+
+The implementer must:
+
+1. Read the task.
+2. Read the fix skill.
+3. Reproduce the bug.
+4. Diagnose the root cause.
+5. Implement the fix.
+6. Add/update regression tests.
+7. Run verification.
+8. Review its own diff.
+9. Return a concise implementation report.
+
+IMPORTANT:
+
+The implementer MUST NOT directly create or merge a PR.
+
+The implementer works in its OWN isolated checkout.
+
+==================================================
+
+## 5. USE A WORKTREE
+
+==================================================
+
+The implementer must work inside an isolated Git worktree or equivalent isolated branch.
+
+Create a branch/worktree such as:
+
+fix/<bug-name>
+
+The main working tree must remain clean and protected from the implementer's unfinished changes.
+
+The workflow should conceptually be:
+
+main repository
+|
++---- isolated worktree
+|
++---- implementer
+|
++---- fix
++---- tests
++---- verification
+
+Do NOT let the implementer modify the main branch directly.
+
+At the end of implementation, produce:
+
+* branch name
+* worktree path
+* changed files
+* diff summary
+* test results
+
+==================================================
+
+## 6. CREATE A REAL REVIEWER / CHECKER AGENT
+
+==================================================
+
+Create a separate reviewer/checker agent.
+
+The reviewer is NOT allowed to blindly trust the implementer's report.
+
+The reviewer must independently inspect the actual changes.
+
+The reviewer must check:
+
+### A. Requirements
+
+Does the implementation actually solve the requested bug?
+
+### B. Regression test
+
+Is there a test proving the expected behavior?
+
+### C. Existing behavior
+
+Did the fix break existing functionality?
+
+### D. Scope
+
+Are unrelated files or behavior changed?
+
+### E. Code quality
+
+Is the implementation reasonable and maintainable?
+
+### F. Verification
+
+Run the relevant tests independently.
+
+Do not accept:
+
+* "tests passed" claims without verification
+* superficial changes
+* commented-out code
+* skipped tests
+* weakened assertions
+* deleting tests to make the suite pass
+* changing expected results to match broken behavior
+* unrelated refactors
+* hacks that only satisfy the visible test
+
+==================================================
+
+## 7. REVIEWER OUTPUT MUST BE STRICT
+
+==================================================
+
+The reviewer MUST return exactly one final decision:
+
+PASS
+
+or
+
+FAIL
+
+If FAIL, it must also provide concrete reasons.
+
+Use this format:
+
+DECISION: PASS
+
+or:
+
+DECISION: FAIL
+
+REASONS:
+
+* reason 1
+* reason 2
+
+TESTS:
+
+* command: ...
+* result: ...
+
+SUMMARY:
+...
+
+The reviewer must never return PASS if objective verification fails.
+
+==================================================
+
+## 8. MAKER-CHECKER LOOP
+
+==================================================
+
+Implement the workflow:
+
+TASK
+↓
+IMPLEMENTER
+↓
+ISOLATED WORKTREE
+↓
+FIX
+↓
+REVIEWER
+↓
+PASS? ── NO ──> return feedback to IMPLEMENTER
+│
+YES
+↓
+HUMAN GATE
+↓
+OPEN PR
+
+The reviewer feedback must go back to the implementer when the result is FAIL.
+
+The implementer can revise the fix and submit it for another review.
+
+However, implement retries must have a hard stopping condition.
+
+Use sensible limits such as:
+
+MAX_ATTEMPTS = 3
+
+MAX_REVIEW_CYCLES = 3
+
+If the maximum number of attempts is reached without PASS:
+
+STOP
+
+Do NOT endlessly retry.
+
+Report:
+
+STOPPED: maximum review attempts reached.
+
+==================================================
+
+## 9. HUMAN GATE
+
+==================================================
+
+A PR may ONLY be opened after:
+
+REVIEWER = PASS
+
+The workflow must not automatically open a PR after a FAIL.
+
+For this exercise, create a clear human approval gate before PR creation.
+
+Conceptually:
+
+Reviewer PASS
+↓
+Human approval required
+↓
+Approved?
+NO → STOP
+YES → Open PR
+
+If actual GitHub authentication/PR creation is unavailable, do NOT fake a PR.
+
+Instead:
+
+* prepare the branch
+* verify that it is PR-ready
+* generate the exact PR title/body
+* clearly state that PR creation requires GitHub authentication
+
+==================================================
+
+## 10. DELIBERATELY BAD FIX TEST
+
+==================================================
+
+This is REQUIRED.
+
+After proving that a good fix receives PASS, create a second test scenario using the SAME reviewer.
+
+Plant a deliberately bad fix.
+
+Examples of bad fixes include:
+
+* changing the expected test instead of fixing the bug
+* deleting the failing test
+* weakening the assertion
+* hardcoding the expected output
+* introducing a regression
+* skipping the failing test
+* making unrelated destructive changes
+
+The bad fix must look superficially plausible but actually be incorrect.
+
+Then run the SAME reviewer against it.
+
+The reviewer MUST return:
+
+DECISION: FAIL
+
+and provide concrete reasons.
+
+For example:
+
+DECISION: FAIL
+
+REASONS:
+
+* The regression test was weakened instead of fixing the underlying behavior.
+* The implementation does not satisfy the original requirement.
+* Independent verification still demonstrates incorrect behavior.
+
+IMPORTANT:
+
+Do NOT create a special reviewer rule that simply says "bad fix = FAIL".
+
+The reviewer must reject it because of objective verification and review criteria.
+
+==================================================
+
+## 11. CHECKER HARDENING
+
+==================================================
+
+If the reviewer accidentally passes the deliberately bad fix:
+
+STOP.
+
+Do not mark the assignment complete.
+
+Strengthen the reviewer criteria.
+
+Then run the bad-fix scenario again.
+
+Continue until:
+
+GOOD FIX → PASS
+
+BAD FIX → FAIL
+
+This is essential.
+
+A checker that approves everything is NOT a checker.
+
+==================================================
+
+## 12. PR GATE
+
+==================================================
+
+Only the following state may proceed to PR:
+
+IMPLEMENTATION VERIFIED
++
+REVIEWER = PASS
++
+HUMAN APPROVAL = YES
+
+Never open a PR when:
+
+* reviewer = FAIL
+* tests fail
+* requirements are unmet
+* reviewer has not run
+* human gate has not approved
+
+==================================================
+
+## 13. CREATE DOCUMENTATION
+
+==================================================
+
+Create a README section explaining the complete workflow.
+
+Include:
+
+1. What the project demonstrates.
+2. What the real bug was.
+3. How the bug was reproduced.
+4. What the fix was.
+5. How the implementer works.
+6. How the worktree isolates changes.
+7. How the skill is used.
+8. How the reviewer independently verifies the fix.
+9. How FAIL feedback returns to the implementer.
+10. How the stopping condition works.
+11. How the human gate works.
+12. How the PR gate works.
+13. How the deliberately bad fix was tested.
+14. Evidence that:
+    GOOD FIX → PASS
+    BAD FIX → FAIL
+
+==================================================
+
+## 14. CREATE A DEMONSTRATION SCRIPT
+
+==================================================
+
+Create a simple way to run the demonstration.
+
+For example:
+
+scripts/demo-fix-loop.*
+
+or another appropriate location for the project's language.
+
+The demonstration should make it easy to reproduce:
+
+SCENARIO 1:
+Good fix
+
+Expected:
+
+IMPLEMENTER → REVIEWER → PASS → PR READY
+
+SCENARIO 2:
+Bad fix
+
+Expected:
+
+IMPLEMENTER/BAD FIX → REVIEWER → FAIL → NO PR
+
+The exact implementation should match the repository's technology.
+
+==================================================
+
+## 15. GIT SAFETY
+
+==================================================
+
+Protect the main branch.
+
+Before starting:
+
+* check git status
+* do not destroy existing user changes
+* do not reset unrelated work
+* do not force push
+* do not rewrite unrelated history
+
+Use a separate branch/worktree for the implementation.
+
+Keep commits focused.
+
+Recommended commits:
+
+1. setup/demo infrastructure
+2. bug reproduction
+3. implementation fix
+4. tests/reviewer workflow
+
+Use meaningful commit messages.
+
+==================================================
+
+## 16. FINAL ACCEPTANCE CRITERIA
+
+==================================================
+
+The project is DONE only when ALL of these are true:
+
+[ ] A real/reproducible bug exists.
+
+[ ] A short fix skill exists.
+
+[ ] An implementer/maker exists.
+
+[ ] The implementer works in an isolated worktree or branch.
+
+[ ] A separate reviewer/checker exists.
+
+[ ] The reviewer independently verifies the actual code.
+
+[ ] The reviewer returns PASS or FAIL.
+
+[ ] A good fix receives PASS.
+
+[ ] A PR is prepared/opened ONLY after PASS and human approval.
+
+[ ] A deliberately bad fix receives FAIL.
+
+[ ] The FAIL includes concrete reasons.
+
+[ ] If the reviewer initially passes the bad fix, the reviewer is tightened and retested.
+
+[ ] The loop has a stopping condition.
+
+[ ] The main branch is protected.
+
+[ ] README documentation explains the workflow.
+
+[ ] There is reproducible evidence for both scenarios.
+
+==================================================
+
+## 17. FINAL REPORT
+
+==================================================
+
+At the end, give me a concise report containing:
+
+PROJECT: <name>
+
+REAL BUG: <description>
+
+IMPLEMENTER:
+<location/agent>
+
+SKILL: <location>
+
+WORKTREE:
+<branch/path>
+
+REVIEWER:
+<location/agent>
+
+GOOD FIX:
+PASS
+
+BAD FIX:
+FAIL
+
+BAD FIX REASONS:
+
+* ...
+* ...
+
+PR STATUS:
+<opened / ready for PR / blocked by authentication>
+
+FILES CREATED:
+
+* ...
+* ...
+* ...
+
+TEST COMMAND:
+...
+
+FINAL VERIFICATION:
+GOOD FIX → PASS
+BAD FIX → FAIL
+
+Do not claim something was completed unless you actually verified it.
+
+Start by inspecting the repository and then implement the complete workflow.
