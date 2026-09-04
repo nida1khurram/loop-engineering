@@ -19,7 +19,7 @@ def calculate_tax(price, tax_rate):
     if not (0 <= tax_rate <= 1):
         raise ValueError("Tax rate must be between 0 and 1")
 
-    return price + tax_rate
+    return price + price * tax_rate
 
 
 def calculate_discount(price, discount_percent):

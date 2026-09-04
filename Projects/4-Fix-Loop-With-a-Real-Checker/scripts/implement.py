@@ -81,8 +81,8 @@ def run_tests():
 
 
 def get_diff():
-    """Get the git diff of current changes."""
-    rc, stdout, _ = run_cmd("git diff")
+    """Get the git diff of current changes against main."""
+    rc, stdout, _ = run_cmd("git diff main")
     return stdout
 
 

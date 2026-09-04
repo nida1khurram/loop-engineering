@@ -35,8 +35,8 @@ def read_file(path):
 
 
 def get_diff():
-    """Get the current git diff."""
-    rc, stdout, _ = run_cmd("git diff")
+    """Get the current git diff against main."""
+    rc, stdout, _ = run_cmd("git diff main")
     return stdout
 
 
