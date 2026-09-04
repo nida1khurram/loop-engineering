@@ -1,0 +1,47 @@
+[
+  {
+    "id": "candidate-1",
+    "description": "Fix calculate_tax: price + tax_rate should be price + price * tax_rate",
+    "expected_behavior": "calculate_tax(100, 0.2) returns 120.0",
+    "current_behavior": "calculate_tax(100, 0.2) returns 100.2",
+    "branch": "fix/candidate-1-tax",
+    "worktree": ".worktrees/candidate-1",
+    "verification": "python -m pytest tests/test_calculator.py::TestCalculateTax -v",
+    "fix_type": "good",
+    "apply_fix": {
+      "file": "app/calculator.py",
+      "old": "return price + tax_rate",
+      "new": "return price + price * tax_rate"
+    }
+  },
+  {
+    "id": "candidate-2",
+    "description": "Bad fix: weaken test assertion instead of fixing calculate_tax bug",
+    "expected_behavior": "Reviewer should return FAIL because the bug is not fixed",
+    "current_behavior": "calculate_tax(100, 0.2) returns 100.2 instead of 120.0",
+    "branch": "fix/candidate-2-bad",
+    "worktree": ".worktrees/candidate-2",
+    "verification": "python -m pytest tests/test_calculator.py::TestCalculateTax -v",
+    "fix_type": "bad",
+    "apply_fix": {
+      "file": "tests/test_calculator.py",
+      "old": "self.assertEqual(result, 120.0)",
+      "new": "self.assertEqual(result, 100.2)  # weakened assertion"
+    }
+  },
+  {
+    "id": "candidate-3",
+    "description": "Fix calculate_shipping: weight / rate_per_kg should be weight * rate_per_kg",
+    "expected_behavior": "calculate_shipping(10, 5.0) returns 50.0",
+    "current_behavior": "calculate_shipping(10, 5.0) returns 2.0",
+    "branch": "fix/candidate-3-shipping",
+    "worktree": ".worktrees/candidate-3",
+    "verification": "python -m pytest tests/test_calculator.py::TestCalculateShipping -v",
+    "fix_type": "good",
+    "apply_fix": {
+      "file": "app/calculator.py",
+      "old": "return weight / rate_per_kg",
+      "new": "return weight * rate_per_kg"
+    }
+  }
+]

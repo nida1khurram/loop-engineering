@@ -1,0 +1,897 @@
+# PROJECT 5 — DYNAMIC FIX WORKFLOW
+
+## Parallel Draft-and-Review Engine
+
+You are an expert software engineer and Loop Engineering practitioner.
+
+Build Project 5 in the EXISTING repository.
+
+IMPORTANT:
+
+* The GitHub repository already exists.
+* DO NOT create a new GitHub repository.
+* DO NOT change or recreate the GitHub remote.
+* Work inside the existing repository.
+* The goal is to build and demonstrate an automated workflow/script, not to create another repository.
+
+==================================================
+
+## PROJECT OBJECTIVE
+
+==================================================
+
+Project 4 built a fix loop with:
+
+* a fix skill
+* an implementer/maker
+* an isolated worktree/branch
+* a reviewer/checker
+* PASS/FAIL verification
+* maker-checker behavior
+
+Now take that fix-loop BODY and codify it into ONE reusable OpenCode shell workflow.
+
+The final workflow must process SEVERAL bug candidates automatically.
+
+The user should be able to run ONE command/script and have the complete draft-and-review workflow execute without step-by-step prompting.
+
+The workflow must demonstrate:
+
+candidate 1
+candidate 2
+candidate 3
+
+Each candidate must have:
+
+* its own isolated checkout/worktree
+* an implementation attempt
+* independent review
+* an individual PASS/FAIL verdict
+
+The workflow must run the implementation candidates in PARALLEL.
+
+==================================================
+
+## CORE WORKFLOW
+
+==================================================
+
+Implement this overall architecture:
+
+```
+                ONE COMMAND
+                     |
+                     v
+          Load candidate issues
+                     |
+         +-----------+-----------+
+         |           |           |
+         v           v           v
+      Bug #1      Bug #2      Bug #3
+         |           |           |
+         v           v           v
+    Worktree #1 Worktree #2 Worktree #3
+         |           |           |
+         v           v           v
+    Implementer Implementer Implementer
+         |           |           |
+         +-----------+-----------+
+                     |
+                    wait
+                     |
+         +-----------+-----------+
+         |           |           |
+         v           v           v
+      Reviewer    Reviewer    Reviewer
+         |           |           |
+         v           v           v
+       PASS         FAIL        PASS
+```
+
+The workflow must complete all candidates and report a separate verdict for each.
+
+==================================================
+
+## STEP 1 — INSPECT EXISTING PROJECT 4
+
+==================================================
+
+Before creating anything:
+
+1. Inspect the repository.
+2. Inspect the existing Git status.
+3. Inspect the existing Git remote.
+4. Find the Project 4 implementation.
+5. Reuse its:
+
+   * fix skill
+   * implementer logic
+   * reviewer logic
+   * worktree approach
+   * PASS/FAIL behavior
+6. Do not unnecessarily rebuild Project 4 from scratch.
+7. Preserve existing user work.
+8. Do not delete unrelated files.
+
+If Project 4 files are not obvious, inspect the repository carefully and identify the closest existing implementation.
+
+==================================================
+
+## STEP 2 — DEFINE THREE CANDIDATES
+
+==================================================
+
+Create THREE small bug-fix candidates.
+
+Prefer real, reproducible bugs/issues from the existing project.
+
+If three suitable real bugs do not exist, create three small demonstration candidates with clear expected behavior and tests.
+
+Each candidate must have:
+
+* unique ID
+* short description
+* expected behavior
+* reproduction method
+* verification command
+* isolated worktree name
+
+Example structure:
+
+candidate-1
+candidate-2
+candidate-3
+
+Do NOT make the candidates so large that the workflow becomes unreliable.
+
+The purpose is to demonstrate orchestration, not build a huge application.
+
+==================================================
+
+## STEP 3 — CREATE A CANDIDATE MANIFEST
+
+==================================================
+
+Create a machine-readable candidate list.
+
+For example:
+
+candidates.json
+
+or another appropriate format.
+
+Each candidate should contain information similar to:
+
+{
+"id": "candidate-1",
+"description": "...",
+"branch": "fix/candidate-1",
+"worktree": "...",
+"verification": "..."
+}
+
+Use the format that best fits the repository.
+
+The workflow must be able to iterate over this list rather than hard-coding a completely separate workflow for every candidate.
+
+==================================================
+
+## STEP 4 — CREATE THE OPENCode SHELL WORKFLOW
+
+==================================================
+
+Create ONE executable shell script for the complete workflow.
+
+Suggested location:
+
+scripts/run-fix-workflow.sh
+
+If the repository has a more appropriate scripts directory, use it.
+
+The script must:
+
+1. Load the candidates.
+2. Validate prerequisites.
+3. Create isolated worktrees.
+4. Launch the implementation work for each candidate.
+5. Run candidates in PARALLEL.
+6. Wait for the implementation jobs.
+7. Run the reviewer for every candidate.
+8. Capture each reviewer's exit code.
+9. Convert exit codes into PASS/FAIL.
+10. Produce a final summary.
+11. Clean up temporary resources when appropriate.
+
+IMPORTANT:
+
+The implementation phase MUST use shell parallelism.
+
+Use:
+
+* `&`
+* `wait`
+
+or an equivalent shell mechanism.
+
+Do NOT simply process:
+
+candidate 1 → finish → candidate 2 → finish → candidate 3
+
+The purpose is to demonstrate FAN-OUT/PARALLEL execution.
+
+==================================================
+
+## STEP 5 — IMPLEMENTER
+
+==================================================
+
+For every candidate:
+
+1. Create an isolated worktree.
+2. Start an implementer for that candidate.
+3. Give the implementer:
+
+   * candidate description
+   * expected behavior
+   * verification instructions
+   * Project 4 fix skill
+4. Tell the implementer to work ONLY inside its assigned worktree.
+5. Tell it to:
+
+   * reproduce the issue
+   * identify root cause
+   * implement the smallest safe fix
+   * add/update regression tests
+   * run tests
+   * inspect its diff
+6. Save an implementation result for that candidate.
+
+The implementer must NOT modify the main worktree.
+
+==================================================
+
+## STEP 6 — PARALLEL FAN-OUT
+
+==================================================
+
+The script must launch the candidate implementation jobs concurrently.
+
+Conceptually:
+
+candidate-1 &
+candidate-2 &
+candidate-3 &
+
+wait
+
+Do not require the user to manually start each candidate.
+
+The script itself must orchestrate the parallel work.
+
+Make sure each candidate has a separate worktree so simultaneous changes cannot collide.
+
+==================================================
+
+## STEP 7 — REVIEWER AS CHECKER
+
+==================================================
+
+After implementation jobs finish:
+
+Run the reviewer against each candidate.
+
+The reviewer must independently inspect the candidate's actual worktree.
+
+The reviewer must NOT blindly trust the implementer's report.
+
+For each candidate check:
+
+1. Does the implementation solve the original issue?
+2. Does the implementation preserve the original requirement?
+3. Is there an appropriate regression test?
+4. Do the relevant tests pass?
+5. Were existing tests preserved?
+6. Were tests weakened or deleted?
+7. Were unrelated files changed?
+8. Is the implementation reasonable?
+9. Does the diff contain a hack or workaround instead of a real fix?
+
+The reviewer must return:
+
+PASS
+
+or:
+
+FAIL
+
+==================================================
+
+## STEP 8 — REVIEWER EXIT CODE
+
+==================================================
+
+The reviewer's exit code must become the machine-readable checker signal.
+
+Use this contract:
+
+# EXIT CODE 0
+
+PASS
+
+# NON-ZERO EXIT CODE
+
+FAIL
+
+The shell workflow must inspect the exit code.
+
+Conceptually:
+
+if reviewer succeeds
+then
+verdict=PASS
+else
+verdict=FAIL
+fi
+
+Do NOT parse unreliable natural-language output if an exit code can be used.
+
+The reviewer may still print a human-readable explanation.
+
+==================================================
+
+## STEP 9 — REVIEW RESULT FILES
+
+==================================================
+
+Each candidate must produce a result file.
+
+For example:
+
+results/
+├── candidate-1.txt
+├── candidate-2.txt
+└── candidate-3.txt
+
+or structured JSON files.
+
+Each result must contain:
+
+* candidate ID
+* implementation status
+* reviewer status
+* PASS/FAIL
+* reviewer reasons
+* test command
+* test result
+* worktree
+* branch
+
+The result files must make the workflow observable after it finishes.
+
+==================================================
+
+## STEP 10 — FINAL SUMMARY
+
+==================================================
+
+At the end of ONE script execution, print a clear summary.
+
+Example:
+
+========================================
+FIX WORKFLOW RESULT
+===================
+
+candidate-1   PASS
+candidate-2   FAIL
+candidate-3   PASS
+
+========================================
+TOTAL
+=====
+
+PASS: 2
+FAIL: 1
+
+The actual results must come from the reviewer exit codes.
+
+Do not hard-code the output.
+
+==================================================
+
+## STEP 11 — RUN THE WORKFLOW TWICE
+
+==================================================
+
+This is REQUIRED.
+
+Actually execute the workflow TWO TIMES.
+
+RUN #1:
+
+* capture the results
+* verify that all candidates were processed
+* verify parallel worktrees existed
+* verify each candidate received a reviewer verdict
+
+RUN #2:
+
+* execute the SAME ONE COMMAND/SCRIPT again
+* verify that the workflow can execute independently
+* capture a second set of results
+
+Do not manually perform the individual steps between runs.
+
+The point is to prove that ONE command controls the entire workflow.
+
+==================================================
+
+## STEP 12 — FRESH SESSION / FRESH SHELL TEST
+
+==================================================
+
+After the two runs:
+
+1. Start a fresh shell/session.
+2. Do NOT rely on previous agent context.
+3. Run or inspect the workflow from the fresh session.
+4. Confirm that the workflow does NOT remember conversational state from the previous run.
+
+The workflow should not depend on:
+
+* previous LLM conversation
+* previous agent context
+* undocumented in-memory state
+* assumptions from the previous run
+
+If state is not persisted, the fresh session should behave as a fresh execution.
+
+Document this observation.
+
+==================================================
+
+## STEP 13 — EXPLAIN THE INTERLUDE WARNING
+
+==================================================
+
+Create documentation explaining:
+
+The workflow is currently an ENGINE, not a persistent LOOP.
+
+Why?
+
+Because:
+
+ONE COMMAND
+↓
+WORKFLOW RUN
+↓
+RESULT
+↓
+STOP
+
+A fresh session does not automatically know what happened previously.
+
+==================================================
+
+## STEP 14 — EXPLAIN WHAT IS NEEDED TO BECOME A LOOP
+
+==================================================
+
+The documentation must explicitly identify TWO missing pieces:
+
+### 1. HEARTBEAT
+
+Something that triggers the workflow again.
+
+Examples:
+
+* scheduled trigger
+* timer
+* cron
+* external event
+* in-session heartbeat
+
+Conceptually:
+
+HEARTBEAT
+↓
+RUN WORKFLOW
+↓
+HEARTBEAT
+↓
+RUN WORKFLOW
+
+### 2. PROGRESS FILE
+
+Agents must persist state somewhere.
+
+For example:
+
+progress.json
+
+Possible information:
+
+{
+"candidate-1": "PASS",
+"candidate-2": "FAIL",
+"candidate-3": "PASS"
+}
+
+The progress file allows a future run to understand what happened previously.
+
+Explain clearly:
+
+# ENGINE
+
+workflow execution
+
+# LOOP
+
+workflow execution
++
+heartbeat
++
+persistent progress/state
+
+==================================================
+
+## STEP 15 — DO NOT FAKE PERSISTENCE
+
+==================================================
+
+IMPORTANT:
+
+Do NOT create fake memory.
+
+Do not claim that agents remember previous runs if they do not.
+
+Do not silently use hidden state.
+
+The fresh-session test must genuinely demonstrate whether state survives.
+
+If nothing survives, document:
+
+"Fresh session has no previous conversational state."
+
+Then explain that a progress file would be required for persistent workflow state.
+
+==================================================
+
+## STEP 16 — WORKTREE CLEANUP
+
+==================================================
+
+Handle worktrees safely.
+
+After review:
+
+* preserve useful evidence
+* do not destroy the main working tree
+* do not delete user changes
+* clean temporary worktrees only when safe
+* keep result files/documentation available
+
+If a worktree contains a useful candidate branch, leave it available for inspection.
+
+==================================================
+
+## STEP 17 — GIT SAFETY
+
+==================================================
+
+Before modifying anything:
+
+* run git status
+* inspect existing branches
+* inspect git remote
+* preserve existing changes
+
+Never:
+
+* force push
+* reset unrelated changes
+* delete unrelated branches
+* overwrite user work
+* modify main directly with candidate changes
+
+The existing GitHub repository must remain the repository for this project.
+
+Do NOT create a new GitHub repository.
+
+==================================================
+
+## STEP 18 — GITHUB BEHAVIOR
+
+==================================================
+
+This project is primarily about the workflow engine.
+
+Do NOT create a new GitHub repository.
+
+Do NOT automatically create PRs for every candidate.
+
+The main objective is:
+
+ONE SCRIPT
+→ MULTIPLE CANDIDATES
+→ PARALLEL WORKTREES
+→ IMPLEMENTERS
+→ REVIEWERS
+→ EXIT-CODE VERDICTS
+
+If GitHub push is needed for the project itself, use the existing remote.
+
+Do not invent GitHub operations that were not actually performed.
+
+==================================================
+
+## STEP 19 — DOCUMENTATION
+
+==================================================
+
+Create or update:
+
+README.md
+
+Add a section:
+
+# Project 5 — Dynamic Fix Workflow
+
+Document:
+
+1. Project objective
+2. Relation to Project 4
+3. Three candidates
+4. Candidate manifest
+5. Fix skill
+6. Worktree isolation
+7. Parallel fan-out
+8. Implementer
+9. Reviewer
+10. Exit-code checker
+11. Result files
+12. One-command execution
+13. First run
+14. Second run
+15. Fresh-session test
+16. Why this is currently an engine
+17. Heartbeat needed for a loop
+18. Progress file needed for persistent state
+
+==================================================
+
+## STEP 20 — CREATE A DEMONSTRATION GUIDE
+
+==================================================
+
+Create:
+
+docs/project-5-demo.md
+
+Explain exactly how a person can reproduce the demonstration.
+
+Include:
+
+### Run command
+
+<the actual command>
+
+### What happens
+
+1. candidates are loaded
+2. worktrees are created
+3. implementations start in parallel
+4. implementation processes finish
+5. reviewers run
+6. reviewer exit codes are captured
+7. PASS/FAIL results are generated
+8. final summary is printed
+
+### Run twice
+
+Show:
+
+RUN #1 <actual observed result>
+
+RUN #2 <actual observed result>
+
+### Fresh session
+
+Explain what happened in a new shell/session.
+
+### Engine vs Loop
+
+Explain:
+
+ENGINE = one execution
+
+LOOP = execution + heartbeat + persistent state
+
+==================================================
+
+## STEP 21 — MAKE THE SCRIPT EASY TO RUN
+
+==================================================
+
+The final user experience should be as simple as:
+
+./scripts/run-fix-workflow.sh
+
+or the appropriate command for this repository.
+
+Do NOT require the user to manually run:
+
+* candidate 1
+* candidate 2
+* candidate 3
+* reviewer 1
+* reviewer 2
+* reviewer 3
+
+ONE command must orchestrate everything.
+
+If the environment is Windows-first, provide an equivalent Windows command/script as appropriate, but still preserve the required parallel `&` / `wait` concept where the OpenCode approach permits it.
+
+==================================================
+
+## STEP 22 — FAILURE HANDLING
+
+==================================================
+
+The workflow must not stop just because one candidate fails.
+
+Example:
+
+candidate-1 → FAIL
+candidate-2 → PASS
+candidate-3 → PASS
+
+All three must still receive their verdicts.
+
+The final process exit status may indicate that at least one candidate failed.
+
+However, the workflow must still produce results for every candidate.
+
+==================================================
+
+## STEP 23 — NO FALSE SUCCESS
+
+==================================================
+
+Never hard-code PASS.
+
+Never hard-code FAIL.
+
+Never mark a candidate PASS simply because the implementer says it is fixed.
+
+The actual reviewer exit code must determine the verdict.
+
+If tests fail:
+
+→ reviewer should fail
+
+If requirements are unmet:
+
+→ reviewer should fail
+
+If the reviewer cannot inspect the candidate:
+
+→ reviewer should fail rather than approve blindly
+
+==================================================
+
+## STEP 24 — ACCEPTANCE CRITERIA
+
+==================================================
+
+Do not consider the project complete until ALL are true:
+
+[ ] Existing GitHub repository is reused.
+
+[ ] No new GitHub repository was created.
+
+[ ] Project 4 workflow/body was inspected and reused where appropriate.
+
+[ ] Three candidates exist.
+
+[ ] Candidates are represented in a machine-readable manifest.
+
+[ ] Each candidate gets an isolated worktree/branch.
+
+[ ] Implementers run independently.
+
+[ ] Candidate implementation jobs run in parallel.
+
+[ ] Shell uses & / wait or equivalent parallel orchestration.
+
+[ ] Reviewers independently inspect each candidate.
+
+[ ] Reviewer exit code is used as the checker.
+
+[ ] Exit code 0 means PASS.
+
+[ ] Non-zero exit code means FAIL.
+
+[ ] Each candidate receives an individual verdict.
+
+[ ] A final summary is generated automatically.
+
+[ ] The workflow runs completely from ONE command.
+
+[ ] The workflow is executed twice.
+
+[ ] Fresh shell/session behavior is tested.
+
+[ ] It is demonstrated that previous conversational state is not automatically remembered.
+
+[ ] Documentation explains why this is an ENGINE.
+
+[ ] Documentation names HEARTBEAT as one requirement for becoming a LOOP.
+
+[ ] Documentation names PROGRESS FILE as the second requirement for persistent state.
+
+[ ] No false memory/persistence is claimed.
+
+[ ] Main working tree is protected.
+
+[ ] Existing user changes are preserved.
+
+==================================================
+
+## FINAL REPORT
+
+==================================================
+
+When everything is complete, provide a concise final report in this format:
+
+PROJECT:
+Project 5 — Dynamic Fix Workflow
+
+REPOSITORY:
+Existing repository reused
+
+SCRIPT: <actual script path>
+
+RUN COMMAND: <actual command>
+
+CANDIDATES:
+
+1. <candidate>
+2. <candidate>
+3. <candidate>
+
+WORKTREES:
+
+1. <path/branch>
+2. <path/branch>
+3. <path/branch>
+
+RUN #1:
+candidate-1 → PASS/FAIL
+candidate-2 → PASS/FAIL
+candidate-3 → PASS/FAIL
+
+RUN #2:
+candidate-1 → PASS/FAIL
+candidate-2 → PASS/FAIL
+candidate-3 → PASS/FAIL
+
+FRESH SESSION TEST: <actual observation>
+
+ENGINE: <why this is an engine>
+
+TO BECOME A LOOP:
+
+1. HEARTBEAT
+2. PROGRESS FILE
+
+DOCUMENTATION: <paths>
+
+IMPORTANT:
+Only report results that were actually executed and verified.
+
+Do not claim that parallel execution, reviewer verification, fresh-session behavior, or any other requirement was completed unless you actually tested it.
+
+Start now by inspecting the existing repository and Project 4 implementation.
+Then build Project 5 completely.
