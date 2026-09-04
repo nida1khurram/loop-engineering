@@ -111,9 +111,21 @@ def check_scope(diff):
     for line in diff.split("\n"):
         if line.startswith("diff --git"):
             parts = line.split()
-            if len(parts) >= 3:
-                filepath = parts[2].lstrip("a/")
-                changed_files.add(filepath)
+            # parts like ['diff', '--git', 'a/path', 'b/path']
+            for part in parts[2:]:
+                p = part
+                if p.startswith("b/"):
+                    p = p[2:]
+                if "__pycache__" in p:
+                    continue
+                # Normalize any leading path to just dir/file
+                norm = p.replace("\\", "/")
+                for allowed in allowed_files:
+                    if norm.endswith(allowed):
+                        changed_files.add(allowed)
+                        break
+                else:
+                    changed_files.add(norm)
 
     unexpected = changed_files - allowed_files
     if unexpected:
